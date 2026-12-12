@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Text Shadow Generator</title>
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f1f5f9;
+    color:#172033;
+}
+.container{
+    max-width:1000px;
+    margin:35px auto;
+    padding:20px;
+}
+header{text-align:center;margin-bottom:25px}
+header h1{color:#2563eb;margin-bottom:8px}
+header p{color:#64748b}
+.layout{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+.panel{
+    background:white;
+    padding:22px;
+    border-radius:14px;
+    box-shadow:0 4px 15px #0000000d;
+}
+h2{font-size:19px;margin-top:0}
+label{
+    display:block;
+    font-weight:bold;
+    margin:16px 0 8px;
+}
+input,select{
+    width:100%;
+    padding:10px;
+    border:1px solid #cbd5e1;
+    border-radius:8px;
+    font:inherit;
+}
+input[type="range"]{padding:0}
+input[type="color"]{height:42px;cursor:pointer}
+.value{
+    float:right;
+    color:#2563eb;
+    font-weight:bold;
+}
+.preview{
+    min-height:260px;
+    background:#e2e8f0;
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    overflow:hidden;
+}
+.preview-text{
+    font-size:42px;
+    font-weight:bold;
+    color:#2563eb;
+    text-align:center;
+    overflow-wrap:anywhere;
+}
+.buttons{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:14px;
+}
+button{
+    border:0;
+    border-radius:8px;
+    padding:11px 16px;
+    background:#2563eb;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+button.secondary{background:#64748b}
+button:hover{opacity:.88}
+.code{
+    background:#0f172a;
+    color:#86efac;
+    padding:15px;
+    border-radius:8px;
+    overflow-wrap:anywhere;
+    font-family:monospace;
+    line-height:1.7;
+}
+.note{font-size:13px;color:#64748b;margin-top:10px}
+@media(max-width:700px){
+    .layout{grid-template-columns:1fr}
+    .container{margin:10px auto;padding:12px}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<header>
+    <h1>CSS Text Shadow Generator</h1>
+    <p>Tạo hiệu ứng đổ bóng chữ và xem kết quả trực tiếp.</p>
+</header>
+
+<div class="layout">
+
+<section class="panel">
+    <h2>Thiết lập hiệu ứng</h2>
+
+    <label for="textInput">Nội dung chữ</label>
+    <input id="textInput" type="text" value="Hello World">
+
+    <label for="x">
+        Độ lệch ngang (X)
+        <span class="value" id="xValue">4px</span>
+    </label>
+    <input type="range" id="x" min="-30" max="30" value="4">
+
+    <label for="y">
+        Độ lệch dọc (Y)
+        <span class="value" id="yValue">4px</span>
+    </label>
+    <input type="range" id="y" min="-30" max="30" value="4">
+
+    <label for="blur">
+        Độ mờ (Blur)
+        <span class="value" id="blurValue">5px</span>
+    </label>
+    <input type="range" id="blur" min="0" max="40" value="5">
+
+    <label for="color">Màu bóng</label>
+    <input type="color" id="color" value="#000000">
+
+    <label for="opacity">
+        Độ trong suốt
+        <span class="value" id="opacityValue">50%</span>
+    </label>
+    <input type="range" id="opacity" min="0" max="100" value="50">
+
+    <label for="fontSize">
+        Kích thước chữ
+        <span class="value" id="fontSizeValue">42px</span>
+    </label>
+    <input type="range" id="fontSize" min="16" max="80" value="42">
+
+    <label for="preset">Hiệu ứng có sẵn</label>
+    <select id="preset">
+        <option value="custom">Tùy chỉnh</option>
+        <option value="soft">Bóng nhẹ</option>
+        <option value="strong">Bóng đậm</option>
+        <option value="neon">Hiệu ứng Neon</option>
+        <option value="hard">Bóng cứng</option>
+    </select>
+
+    <div class="buttons">
+        <button class="secondary" id="reset">Đặt lại</button>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Xem trước kết quả</h2>
+
+    <div class="preview">
+        <div class="preview-text" id="previewText">Hello World</div>
+    </div>
+
+    <h2 style="margin-top:24px">CSS được tạo</h2>
+    <div class="code" id="output"></div>
+
+    <div class="buttons">
+        <button id="copy">Sao chép CSS</button>
+        <button class="secondary" id="download">Tải file CSS</button>
+    </div>
+
+    <p class="note" id="message"></p>
+</section>
+
+</div>
+</div>
+
+<script>
+const ids = ["textInput","x","y","blur","color","opacity","fontSize"];
+const elements = {};
+ids.forEach(id => elements[id] = document.getElementById(id));
+
+const previewText = document.getElementById("previewText");
+const output = document.getElementById("output");
+const message = document.getElementById("message");
+const preset = document.getElementById("preset");
+
+function hexToRgb(hex){
+    return {
+        r:parseInt(hex.slice(1,3),16),
+        g:parseInt(hex.slice(3,5),16),
+        b:parseInt(hex.slice(5,7),16)
+    };
+}
+
+function update(){
+    const x = Number(elements.x.value);
+    const y = Number(elements.y.value);
+    const blur = Number(elements.blur.value);
+    const opacity = Number(elements.opacity.value) / 100;
+    const rgb = hexToRgb(elements.color.value);
+    const color = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${opacity})`;
+
+    const shadow = `${x}px ${y}px ${blur}px ${color}`;
+
+    previewText.textContent = elements.textInput.value || "Nhập nội dung";
+    previewText.style.textShadow = shadow;
+    previewText.style.fontSize = elements.fontSize.value + "px";
+
+    document.getElementById("xValue").textContent = x + "px";
+    document.getElementById("yValue").textContent = y + "px";
+    document.getElementById("blurValue").textContent = blur + "px";
+    document.getElementById("opacityValue").textContent = elements.opacity.value + "%";
+    document.getElementById("fontSizeValue").textContent = elements.fontSize.value + "px";
+
+    output.textContent =
+`.my-text {
+  font-size: ${elements.fontSize.value}px;
+  text-shadow: ${shadow};
+}`;
+
+    message.textContent = "";
+}
+
+function setValues(values){
+    Object.keys(values).forEach(key=>{
+        elements[key].value = values[key];
+    });
+    update();
+}
+
+preset.addEventListener("change",()=>{
+    const presets = {
+        soft:{
+            x:2,y:2,blur:8,color:"#64748b",opacity:50
+        },
+        strong:{
+            x:5,y:5,blur:2,color:"#000000",opacity:80
+        },
+        neon:{
+            x:0,y:0,blur:20,color:"#00aaff",opacity:100
+        },
+        hard:{
+            x:6,y:6,blur:0,color:"#000000",opacity:100
+        }
+    };
+
+    if(presets[preset.value]){
+        setValues(presets[preset.value]);
+    }
+});
+
+ids.forEach(id=>{
+    elements[id].addEventListener("input",()=>{
+        preset.value = "custom";
+        update();
+    });
+});
+
+document.getElementById("reset").addEventListener("click",()=>{
+    setValues({
+        textInput:"Hello World",
+        x:4,
+        y:4,
+        blur:5,
+        color:"#000000",
+        opacity:50,
+        fontSize:42
+    });
+    preset.value = "custom";
+});
+
+document.getElementById("copy").addEventListener("click",async()=>{
+    try{
+        await navigator.clipboard.writeText(output.textContent);
+        message.textContent = "Đã sao chép CSS thành công!";
+    }catch(error){
+        message.textContent = "Không thể sao chép. Hãy copy CSS thủ công.";
+    }
+});
+
+document.getElementById("download").addEventListener("click",()=>{
+    const blob = new Blob([output.textContent],{
+        type:"text/css"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "text-shadow.css";
+    a.click();
+
+    URL.revokeObjectURL(url);
+});
+
+update();
+</script>
+
+</body>
+</html>
